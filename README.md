@@ -2,7 +2,11 @@
 
 [![CI](https://github.com/KuzivasheGwiza/CorridorSync/actions/workflows/ci.yml/badge.svg)](https://github.com/KuzivasheGwiza/CorridorSync/actions/workflows/ci.yml)
 
-API-first SADC customs pre-clearance and duty-escrow engine. It combines deterministic compliance and tariff evaluation, a SQL Server double-entry ledger, and resilient customs EDI delivery through a transactional outbox.
+CorridorSync simulates how a clearing agent submits a shipment, reserves customs duty and settles it at a border crossing in Southern Africa. It runs locally with ASP.NET Core and SQL Server using simulated funds and customs responses.
+
+The key design question is what happens if the customs gateway is offline after funds have been reserved. The [shipment controller](src/CorridorSync.Api/Controllers/ShipmentsController.cs) saves the hold, balanced journal entries and a queued declaration in one transaction. A [background worker](src/CorridorSync.Infrastructure/BackgroundJobs/OutboxBackgroundWorker.cs) then submits the declaration and schedules retries if delivery fails.
+
+[Run locally](#quickstart) · [Walk through a shipment](#run-a-shipment) · [Design decisions](docs/adr/) · [Verification status](docs/analysis/implementation-audit.md)
 
 ## Architecture
 
@@ -20,6 +24,19 @@ flowchart LR
 Detailed [use-case, sequence, and ER diagrams](docs/analysis/architecture.md) and [architecture decisions](docs/adr/) are maintained under `docs`.
 
 ## Quickstart
+
+For existing databases created before the dashboard, run the [empty-schema upgrade](src/CorridorSync.Infrastructure/Persistence/UpgradeEmptyShipmentSchema.sql) against CorridorSyncDb once. It refuses to backfill populated legacy tables. Fresh databases and account tables are initialized on startup.
+
+For Docker Compose, copy `.env.example` to `.env` and set `MSSQL_SA_PASSWORD` to a strong local password without semicolons or quotes. For an existing database volume use its current SQL password. The non-container Windows configuration uses integrated authentication against the default local SQL Server instance.
+
+```bash
+docker compose up --build -d
+curl http://localhost:8080/health
+```
+
+The Aspire dashboard receives OTLP over `http://aspire-dashboard:18889` and is available at <http://localhost:18888>. OpenAPI is available at <http://localhost:8080/openapi/v1.json> in Development.
+
+### Workspace and roles
 
 The API serves the [sign-in screen](http://localhost:8080/) at its root. No frontend build is required. **Create a workspace** registers an independent owner with clearing-agent access. Existing teams should use **Manage team** to create email-bound, single-use invitation links. Copy and share each link privately; no email is sent. Links expire after 24 hours. A localhost link requires the same machine. Use separate browser profiles for simultaneous accounts.
 
@@ -40,18 +57,6 @@ The owner can revoke invitations and disable or restore teammates. Signing out i
 3. **Save draft** runs a read-only preview. Edit before submitting, or submit to record the outcome. A block or pending review makes no hold. Corrections update the same shipment and retain event history. An approved or automatically accepted declaration atomically reserves USD escrow and queues simulated dispatch. A border official confirms the crossing after an MRN is returned. Cancelling a pre-cleared simulation releases the hold with a reversal; a shipment in transit to the simulator cannot be cancelled.
 4. The search index contains 8,592 abbreviated entries from [SARS Schedule 1 Part 1, 13 November 2026](https://www.sars.gov.za/wp-content/uploads/Legal/SCEA1964/Legal-LPrim-CE-Sch1P1Chpt1-to-99-Schedule-No-1-Part-1-Chapters-1-to-99.pdf) alongside the existing training profiles. These are search hints, not binding classifications or destination duty rates. For non-profile entries an officer must enter a simulated duty percentage (0–100) before approval; automated SADC claims are disabled for those entries. The [index builder](tools/build_hs_index.py) takes the downloaded PDF as input and requires PyMuPDF. The app runs offline with the bundled index.
 
-For existing databases created before the dashboard, run the [empty-schema upgrade](src/CorridorSync.Infrastructure/Persistence/UpgradeEmptyShipmentSchema.sql) against CorridorSyncDb once. It refuses to backfill populated legacy tables. Fresh databases and account tables are initialized on startup.
-
-For Docker Compose, copy `.env.example` to `.env` and set `MSSQL_SA_PASSWORD` to a strong local password without semicolons or quotes. For an existing database volume use its current SQL password. The non-container Windows configuration uses integrated authentication against the default local SQL Server instance.
-
-```bash
-docker compose up --build -d
-curl http://localhost:8080/health
-start http://localhost:18888
-```
-
-The Aspire dashboard receives OTLP over `http://aspire-dashboard:18889` and is available at <http://localhost:18888>. OpenAPI is available at <http://localhost:8080/openapi/v1.json> in Development.
-
 Map data: [Natural Earth](https://www.naturalearthdata.com/). Interface assets: [Inter](src/CorridorSync.Api/wwwroot/assets/inter-license.txt), [Lucide](src/CorridorSync.Api/wwwroot/assets/icons-license.txt), and [flag-icons](src/CorridorSync.Api/wwwroot/assets/flags-license.txt).
 
 ## Verification
@@ -64,6 +69,4 @@ Domain tests cover state transitions, SADC chapter rules, TBML variance, manifes
 
 For the role handoff test, run the API on port 8080 with a disposable SQL Server database. The test writes users and simulated shipments. With Chrome and Node installed, run `npm install --prefix tests/browser`, set `CORRIDORSYNC_TEST_ORIGIN=http://localhost:8080` in the test environment and run `npm test --prefix tests/browser`.
 
-## Screenshots
-
-Real Aspire trace and API screenshots will be added under `docs/images/` after the end-to-end pre-clearance endpoint and container integration suite are complete. No synthetic screenshots are used.
+The [implementation audit](docs/analysis/implementation-audit.md) records which scenarios have run locally and which still need verification.

@@ -8,6 +8,16 @@ The key design question is what happens if the customs gateway is offline after 
 
 [Run locally](#quickstart) · [Walk through a shipment](#run-a-shipment) · [Design decisions](docs/adr/) · [Verification status](docs/analysis/implementation-audit.md)
 
+## Shipment walkthrough
+
+[Watch the 25-second tour (MP4)](https://raw.githubusercontent.com/KuzivasheGwiza/CorridorSync/main/docs/media/CorridorSync-Walkthrough.mp4) · [Try the workflow locally](#run-a-shipment)
+
+Follow shipment **CS-10842** to Beitbridge. Match its **$4,280** duty hold to the escrow register, then compare traffic across the three crossings.
+
+![Sample shipment in the operations dashboard, shipment register, escrow ledger and corridor charts](docs/media/CorridorSync-Walkthrough.gif)
+
+The tour uses the frontend’s built-in, read-only demo records with a simulated session. To test a transaction against SQL Server, run the stack locally and switch off **Demo data**.
+
 ## Architecture
 
 ```mermaid

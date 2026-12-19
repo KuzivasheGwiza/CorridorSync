@@ -12,12 +12,14 @@
 
 ## Runtime verification
 
+[GitHub Actions run on 19 December 2026](https://github.com/KuzivasheGwiza/CorridorSync/actions/runs/50487671600) · [Current CI status](https://github.com/KuzivasheGwiza/CorridorSync/actions/workflows/ci.yml)
+
 | Scenario | Status |
 |---|---|
-| Domain and persistence model tests | 14 passing locally in Release |
-| Browser workflow against a disposable local SQL Server database | Passed role handoff, permit access, competing escrow reservations, reversals and settlement |
+| Domain and persistence model tests | 20 passed in Release on GitHub Actions, including six escrow cases |
+| Browser workflow against SQL Server in Docker Compose | Passed role handoff, permit access, competing escrow reservations, reversals and settlement |
 | SQL Server/Testcontainers pre-clearance scenarios | Not implemented yet |
-| Docker Compose SQL Server/Aspire startup | Blocked locally: Docker is not installed |
-| Live Aspire trace screenshot | Not captured; the dashboard has not been run locally |
+| Docker Compose API and SQL Server startup | Passed in CI. The [runner](../../tests/browser/run-compose.sh) checks API health before opening Chrome. Aspire is outside this check. |
+| Live Aspire trace screenshot | Not captured |
 
 This file intentionally distinguishes inspected code from executed integration evidence. A passing unit/model suite is not represented as proof of the required SQL concurrency behavior.

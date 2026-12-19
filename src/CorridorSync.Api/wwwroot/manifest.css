@@ -1,0 +1,216 @@
+.manifest {
+  width: 740px;
+}
+#preview {
+  background: #eef4ff;
+  color: #18428b;
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.shipmentDetail {
+  width: 620px;
+}
+.manifest [hidden] {
+  display: none !important;
+}
+.manifest .body {
+  padding-bottom: 0;
+}
+.manifest .formGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin: 15px 0 20px;
+}
+.manifestIntro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 0.96rem;
+  overflow-wrap: anywhere;
+}
+.manifest small,
+.manifestIntro small,
+.wallet small {
+  font-weight: 430;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.manifest fieldset,
+.cargoDetail {
+  border: 1px solid #dbe3f1;
+  background: #f7f9fd;
+  padding: 18px;
+  min-width: 0;
+  margin: 0 0 14px;
+  border-radius: 14px;
+}
+.manifest fieldset .manifestIntro,
+.cargoDetail .manifestIntro span {
+  color: var(--blue);
+}
+.manifest input,
+.manifest select {
+  scroll-margin: 90px;
+}
+.manifest .tick {
+  display: flex;
+  align-items: center;
+  font-weight: 460;
+  gap: 9px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tick input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+  flex: none;
+}
+.manifest input[type='file'] {
+  font-size: 0.78rem;
+  padding: 9px;
+}
+.manifest details,
+.wallet details {
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+}
+.manifest summary,
+.wallet summary {
+  cursor: pointer;
+  font-weight: 580;
+  color: var(--blue);
+  padding: 15px 0 0;
+}
+.manifest .lookup {
+  position: relative;
+  min-width: 0;
+}
+.lookup small:not(:empty),
+.wallet small {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.lookup small.tariffTerms {
+  color: #224b9f;
+  font-weight: 550;
+}
+.lookup [role='listbox'] {
+  position: absolute;
+  inset: 68px 0 auto;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: auto;
+  max-height: min(230px, 32vh);
+  box-shadow: 0 8px 20px #18274726;
+  z-index: 2;
+  overscroll-behavior: contain;
+}
+.lookup [role='option'],
+.lookup .hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  padding: 11px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.lookup [role='option'] b {
+  color: var(--blue);
+  flex-shrink: 0;
+}
+.lookup [role='option']:hover,
+.lookup [aria-selected='true'] {
+  background: #edf3ff;
+}
+.manifestFooter {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding: 14px 0;
+  z-index: 1;
+}
+.manifestFooter .formActions {
+  margin: 0;
+}
+.manifestFooter small {
+  margin-right: auto;
+}
+.manifestFooter .error:not(:empty) {
+  margin-bottom: 10px;
+}
+.cargoDetail dl {
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-bottom: none;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cargoDetail a {
+  display: inline-block;
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+}
+.workControls .danger {
+  color: #af263e;
+  margin-left: auto;
+}
+.wallet details {
+  padding: 0 22px 18px;
+}
+.wallet summary {
+  padding-bottom: 6px;
+}
+.walletTotals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px 65px;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+.walletTotals strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.7rem;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 590px) {
+  .manifest .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manifest fieldset,
+  .cargoDetail {
+    padding: 13px;
+  }
+  .manifestFooter small {
+    display: none;
+  }
+  .lookup [role='option'] {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .wallet .sectionHead {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 14px;
+    gap: 10px;
+  }
+  .shipmentDetail dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

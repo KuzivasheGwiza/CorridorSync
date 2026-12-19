@@ -1,0 +1,10 @@
+.git
+.env*
+**/bin
+**/obj
+**/node_modules
+**/TestResults
+**/*.pfx
+**/*.pem
+**/*.key
+**/appsettings.Local.json

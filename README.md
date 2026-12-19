@@ -71,6 +71,10 @@ Map data: [Natural Earth](https://www.naturalearthdata.com/). Interface assets: 
 
 ## Verification
 
+[GitHub Actions](.github/workflows/ci.yml) runs the .NET suite and a separate browser job against a fresh SQL Server volume. [Escrow tests](tests/CorridorSync.Domain.Tests/EscrowAccountTests.cs) check partial settlement, a rejected second reservation and duplicate releases.
+
+To run the isolated browser check with Docker Compose, Chrome, Node, OpenSSL and curl, install the test dependency with `npm install --prefix tests/browser` and run `bash tests/browser/run-compose.sh`. The script requests temporary loopback ports and removes only its own Compose project and volume on exit. The regular local stack also binds to loopback. Set `CORRIDOR_API_PORT` or `CORRIDOR_SQL_PORT` to change the default host ports.
+
 ```bash
 dotnet test CorridorSync.sln
 ```

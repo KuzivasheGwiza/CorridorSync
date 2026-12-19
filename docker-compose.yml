@@ -4,16 +4,16 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
-    ports: ["1433:1433"]
+    ports: ["127.0.0.1:${CORRIDOR_SQL_PORT:-1433}:1433"]
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$${MSSQL_SA_PASSWORD}\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 12
     volumes: ["corridorsync-sql:/var/opt/mssql"]
   aspire-dashboard:
     image: mcr.microsoft.com/dotnet/aspire-dashboard:13.0
-    ports: ["18888:18888"]
+    ports: ["127.0.0.1:18888:18888"]
     environment:
       DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
   api:
@@ -29,6 +29,6 @@ services:
       ConnectionStrings__CorridorSync: "Server=sqlserver,1433;Database=CorridorSyncDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://aspire-dashboard:18889"
       OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
-    ports: ["8080:8080"]
+    ports: ["127.0.0.1:${CORRIDOR_API_PORT:-8080}:8080"]
 volumes:
   corridorsync-sql:
